@@ -168,6 +168,7 @@ dialog::backdrop { background: rgb(4 30 21 / .32); -webkit-backdrop-filter: blur
 
 a { color: var(--teal); text-underline-offset: .2em; } .base { text-align: center; padding: 0 1rem calc(1rem + var(--bottom)); font-size: .92rem; } .base a { display: inline-block; padding: .7rem; }
 body:not([data-view=signin]) .base { display: none; } .foot { margin-top: 1.1rem; padding-inline: .5rem; }
+.made { text-align: center; color: var(--soft); font-size: .86rem; } .made a { display: inline-block; padding: .7rem .2rem; font-weight: 700; letter-spacing: .06em; text-decoration: none; color: inherit; } .made a:hover { color: var(--teal); }
 .prose .card { margin-top: 1.2rem; } .prose h2 { margin-top: 1.6rem; } .prose h2:first-child { margin-top: 0; } .prose p { margin-top: .4rem; }
 
 /* New screens slide in from the side you are going to. Only panels move, so the glass stays glass. */

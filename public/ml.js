@@ -51,6 +51,7 @@ export default {
   "Bad request.": "എന്തോ പിഴവുണ്ട്. വീണ്ടും ശ്രമിക്കുക.",
   "Too much data.": "വിവരങ്ങൾ കൂടുതലാണ്.",
   "This preview needs its password.": "ഇത് തുറക്കാൻ പാസ്‌വേഡ് വേണം.",
+  "Developed by {0}": "നിർമ്മിച്ചത് {0}",
   "Not found.": "കണ്ടെത്തിയില്ല.",
   "Something went wrong. Please try again.": "എന്തോ പിഴവുണ്ടായി. വീണ്ടും ശ്രമിക്കുക.",
   "Not shared with the person you send your code to.": "നിങ്ങൾ കോഡ് അയയ്ക്കുന്ന ആൾക്ക് ഇത് കാണിക്കില്ല.",

@@ -393,7 +393,8 @@ function settings(move) {
     ${window.phone ? `<section class="card soft"><h2>${L('App lock')}</h2>${flip('lock', 'Ask before opening', app.canLock ? 'Uses this phone’s fingerprint, face or PIN' : 'First set a screen lock in your phone’s settings', app.lock, !app.canLock && !app.lock)}${ERR}</section>` : ''}
     <section class="card soft"><h2>${L('Sign-in')}</h2><p class="hint">${L('You stay signed in for 7 days. If you used a phone that is not yours, sign out there from here.')}</p><div class="row"><button id="others">${L('Sign out other devices')}</button><button id="out">${L('Sign out')}</button></div>${ERR}</section>
     <section class="card soft"><h2>${L('Your data')}</h2><p class="hint">${L('Download what Wifq holds about you, or delete it. Deleting removes your results for both sides.')} <a href="/privacy">${L('How your information is kept')}</a></p>
-      <div class="row"><button id="get">${L('Download my data')}</button><button class="danger" id="del">${S.family.length > 1 ? L('Delete this person') : L('Delete everything')}</button></div>${ERR}</section></div>`, { view: 'settings', size: 'mid', move });
+      <div class="row"><button id="get">${L('Download my data')}</button><button class="danger" id="del">${S.family.length > 1 ? L('Delete this person') : L('Delete everything')}</button></div>${ERR}</section>
+    <p class="made">${L('Developed by {0}', '<a href="https://www.delogen.com/" target="_blank" rel="noopener">DELOGEN</a>')}</p></div>`, { view: 'settings', size: 'mid', move });
   const save = (id, fn) => $(`#${id}`).addEventListener('change', async (e) => {
     const el = e.currentTarget, err = el.closest('.card').querySelector('.error'), want = el.checked;
     el.disabled = true; err.textContent = '';
