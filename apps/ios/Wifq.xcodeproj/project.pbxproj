@@ -1,0 +1,46 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		A10000000000000000000001 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Wifq.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Settings.xcconfig; sourceTree = "<group>"; };
+		A10000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000004 = {isa = PBXFileSystemSynchronizedRootGroup; path = Wifq; sourceTree = "<group>"; };
+		A10000000000000000000005 = {isa = PBXGroup; children = (A10000000000000000000004, A10000000000000000000002, A10000000000000000000003, A10000000000000000000006); sourceTree = "<group>"; };
+		A10000000000000000000006 = {isa = PBXGroup; children = (A10000000000000000000001); name = Products; sourceTree = "<group>"; };
+		A10000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000009 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1000000000000000000000A = {
+			isa = PBXNativeTarget; name = Wifq; productName = Wifq; productType = "com.apple.product-type.application";
+			productReference = A10000000000000000000001;
+			buildConfigurationList = A1000000000000000000000C;
+			buildPhases = (A10000000000000000000007, A10000000000000000000008, A10000000000000000000009);
+			buildRules = (); dependencies = ();
+			fileSystemSynchronizedGroups = (A10000000000000000000004);
+		};
+		A1000000000000000000000B = {
+			isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; };
+			buildConfigurationList = A1000000000000000000000D; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base);
+			mainGroup = A10000000000000000000005; preferredProjectObjectVersion = 77; productRefGroup = A10000000000000000000006;
+			projectDirPath = ""; projectRoot = ""; targets = (A1000000000000000000000A);
+		};
+		A1000000000000000000000C = {isa = XCConfigurationList; buildConfigurations = (A1000000000000000000000E, A1000000000000000000000F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A1000000000000000000000D = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000010, A10000000000000000000011); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A1000000000000000000000E = {isa = XCBuildConfiguration; name = Debug; baseConfigurationReference = A10000000000000000000002; buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; }; };
+		A1000000000000000000000F = {isa = XCBuildConfiguration; name = Release; baseConfigurationReference = A10000000000000000000002; buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Info.plist;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; }; };
+		A10000000000000000000010 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+			SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.5; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES; ONLY_ACTIVE_ARCH = YES; ENABLE_TESTABILITY = YES;
+			DEBUG_INFORMATION_FORMAT = dwarf; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; ENABLE_USER_SCRIPT_SANDBOXING = YES; }; };
+		A10000000000000000000011 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+			SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.5; SWIFT_VERSION = 5.0; CLANG_ENABLE_MODULES = YES; VALIDATE_PRODUCT = YES;
+			DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_COMPILATION_MODE = wholemodule; ENABLE_USER_SCRIPT_SANDBOXING = YES; }; };
+	};
+	rootObject = A1000000000000000000000B;
+}

@@ -1,0 +1,10 @@
+<resources>
+    <color name="page">#07140F</color><color name="ink">#F2F8F4</color><color name="main">#5FE3B1</color><color name="on_main">#00291C</color>
+    <style name="Wifq" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">@color/main</item>
+        <item name="android:isLightTheme" tools:targetApi="29" xmlns:tools="http://schemas.android.com/tools">false</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31" xmlns:tools="http://schemas.android.com/tools">@color/page</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31" xmlns:tools="http://schemas.android.com/tools">@drawable/ic_splash</item>
+    </style>
+</resources>

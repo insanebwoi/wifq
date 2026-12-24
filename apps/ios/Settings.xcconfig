@@ -1,0 +1,8 @@
+// The address of the Wifq website, with no slash at the end. Write https:/$()/ instead of https://
+// because two slashes start a comment here. Example: WIFQ_URL = https:/$()/wifq.example.com
+WIFQ_URL = http:/$()/localhost:4600
+
+// Can never change after the first App Store upload.
+PRODUCT_BUNDLE_IDENTIFIER = com.delogen.wifq
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1

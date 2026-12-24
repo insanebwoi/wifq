@@ -1,0 +1,21 @@
+# Render Blueprint: one small paid server in Singapore with a permanent disk.
+# It starts as a private preview behind a password. See "Going online" in README.md.
+services:
+  - type: web
+    name: wifq
+    runtime: node
+    region: singapore
+    plan: 0.5c-512mb
+    buildCommand: node --test test/*.test.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    autoDeploy: false
+    disk: { name: data, mountPath: /var/wifq, sizeGB: 1 }
+    envVars:
+      - { key: NODE_VERSION, value: 24.24.0 }
+      - { key: NODE_ENV, value: production }
+      - { key: DB_PATH, value: /var/wifq/wifq.db }
+      - { key: IP_HEADER, value: cf-connecting-ip }
+      - { key: MASTER_KEY, generateValue: true }
+      - { key: PREVIEW_PASSWORD, sync: false }
+      - { key: CONTACT, sync: false }

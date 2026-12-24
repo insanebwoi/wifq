@@ -1,0 +1,5 @@
+<!-- The opening screen: the same coloured logo as on the iPhone. Android shows a 288dp square and keeps the middle. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/transparent" android:width="288dp" android:height="288dp" />
+    <item android:drawable="@drawable/ic_logo" android:gravity="center" />
+</layer-list>

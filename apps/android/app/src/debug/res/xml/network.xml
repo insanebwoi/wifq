@@ -1,0 +1,2 @@
+<!-- Test builds only: they may open the site on this Mac over the home Wi-Fi, which has no encryption. The store build may not. -->
+<network-security-config><base-config cleartextTrafficPermitted="true" /></network-security-config>

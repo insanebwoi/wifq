@@ -1,0 +1,52 @@
+/* The download page. Same colours as style.css: white base, emerald leads, rose and marigold in small amounts. */
+@font-face { font-family: Vajram; src: url(/vajram.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  color-scheme: light dark; --page: light-dark(#fff, #07140f); --ink: light-dark(#0b2a20, #f2f8f4); --soft: light-dark(#4f665c, #a8bcb2);
+  --teal: light-dark(#007052, #5fe3b1); --on-teal: light-dark(#fff, #00291c); --pome: light-dark(#e0245e, #ff86a8); --line: light-dark(rgb(8 50 36 / .14), rgb(255 255 255 / .16));
+  --mint: light-dark(#dcf6ea, #0e3a2b); --leaf: light-dark(#007052, #0b5c45);
+  --body: ui-rounded, "SF Pro Rounded", -apple-system, "Malayalam Sangam MN", "Noto Sans Malayalam", system-ui, Roboto, sans-serif; --edge: clamp(1.25rem, 5vw, 4.5rem);
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+:root:not([data-lang=en]) [lang=en], :root[data-lang=en] [lang=ml] { display: none; }
+* { box-sizing: border-box; margin: 0; } html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { font: 400 1.0625rem/1.6 var(--body); color: var(--ink); background: var(--page); overflow-x: clip; }
+a { color: inherit; } :focus-visible { outline: 3px solid var(--pome); outline-offset: 3px; border-radius: .5rem; }
+header, footer { display: flex; align-items: center; justify-content: space-between; padding: max(1.25rem, env(safe-area-inset-top)) var(--edge) 1rem; }
+.brand { height: 2.5rem; display: block; } .l1 { fill: light-dark(#007052, #f2f8f4); } .l2 { fill: var(--pome); }
+#lang { font: 600 1rem/1 var(--body); color: var(--teal); background: none; border: 0; padding: .9rem 0 .9rem 1rem; cursor: pointer; }
+
+.hero { display: grid; overflow-x: clip; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding: clamp(1rem, 3vw, 2.5rem) 0 clamp(3.5rem, 7vw, 6rem) var(--edge); padding-right: calc(var(--edge) / 2); }
+h1 { font: 900 clamp(2.9rem, 5.6vw, 5.4rem)/1.12 Vajram, var(--body); letter-spacing: -.01em; text-wrap: balance; } h1 em { font-style: normal; color: var(--teal); }
+.say p { margin: 1.4rem 0 2rem; max-width: 27rem; font-size: 1.1875rem; color: var(--soft); text-wrap: pretty; }
+.act { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.6rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .6rem 1.5rem; border-radius: 3rem; background: var(--teal); color: var(--on-teal); font-weight: 650; text-decoration: none; transition: scale .25s, filter .2s; }
+.btn:hover { filter: brightness(1.1); } .btn:active { scale: .97; } .btn.big { min-height: 3.6rem; padding: .8rem 2rem; font-size: 1.125rem; }
+.plain { font-weight: 600; padding: .7rem 0; text-underline-offset: .3em; text-decoration-color: var(--line); text-decoration-thickness: 2px; } .plain:hover { text-decoration-color: currentColor; }
+
+/* The two leaves of the logo, grown large behind the real app. */
+.stage { position: relative; aspect-ratio: 1 / .78; }
+.leaves { position: absolute; inset: 0; width: 100%; height: 100%; } .leaves .a { fill: var(--leaf); } .leaves .b { fill: #ffb424; }
+.mac { position: absolute; left: 7%; top: 15%; width: 78%; border-radius: .9rem; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -18px rgb(0 30 20 / .55), 0 0 0 1px rgb(0 30 20 / .12); }
+.mac b { display: block; height: 1.9rem; background: radial-gradient(circle at 1.1rem 50%, #ff5f57 .32rem, #0000 .36rem), radial-gradient(circle at 2.2rem 50%, #febc2e .32rem, #0000 .36rem), radial-gradient(circle at 3.3rem 50%, #28c840 .32rem, #0000 .36rem), #fff; }
+.mac img, .phone img { display: block; width: 100%; height: auto; }
+.phone { position: absolute; right: 5%; bottom: -5%; width: 25%; padding-top: .7rem; border-radius: 1.9rem; overflow: hidden; border: .36rem solid #0b1f18; background: #fff; box-shadow: 0 26px 50px -12px rgb(0 30 20 / .6); }
+@media (prefers-reduced-motion: no-preference) { .mac { animation: up .8s cubic-bezier(.2, .8, .2, 1) backwards; } .phone { animation: up .8s .14s cubic-bezier(.2, .8, .2, 1) backwards; } @keyframes up { from { opacity: 0; translate: 0 2.2rem; } } }
+
+.apps { list-style: none; padding: 0; margin: 0 var(--edge); border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.row { display: grid; grid-template-columns: 3rem minmax(9rem, 1fr) minmax(0, 2fr) 9.5rem; align-items: center; gap: .3rem clamp(1rem, 2.5vw, 2.25rem); padding: 1.7rem 0 1.2rem; border-bottom: 1px solid var(--line); }
+.dev { width: 3rem; fill: none; stroke: var(--teal); stroke-width: 2.6; stroke-linecap: round; } .mine .dev rect { fill: var(--mint); }
+.row h2 { font: 700 1.5rem/1.2 var(--body); letter-spacing: -.02em; } .what p, .why { color: var(--soft); } .size:not(:empty)::before { content: "· "; }
+.get { text-align: right; } .row:not([data-link=""]) .soon, .row[data-link=""] .btn { display: none; } .soon { font-weight: 600; color: var(--soft); }
+details { grid-column: 2 / -1; } .row[data-link=""]:not(#ios) details { display: none; } summary { display: inline-block; list-style: none; cursor: pointer; padding: .6rem 0; font-weight: 600; color: var(--teal); } summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; display: inline-block; width: .5rem; height: .5rem; margin: 0 0 .2rem .6rem; border: solid; border-width: 0 2.4px 2.4px 0; rotate: 45deg; transition: rotate .2s; } [open] summary::after { rotate: 225deg; margin-bottom: 0; }
+ol { padding: .2rem 0 .8rem 1.3rem; max-width: 40rem; } ol li { padding: .25rem 0 .25rem .35rem; } ol li::marker { color: var(--teal); font-weight: 700; }
+.same { margin: clamp(2.5rem, 6vw, 4.5rem) var(--edge); max-width: 44rem; font: 700 clamp(1.5rem, 2.9vw, 2.3rem)/1.4 Vajram, var(--body); text-wrap: balance; }
+footer { border-top: 1px solid var(--line); margin: 0 var(--edge); padding: 1.4rem 0 max(1.6rem, env(safe-area-inset-bottom)); color: var(--soft); } footer a { padding: .6rem 0; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding-right: var(--edge); gap: 2.5rem; } h1 { font-size: clamp(2.7rem, 12.5vw, 4.6rem); }
+  .stage { margin-bottom: 1.5rem; } .mac { left: 2%; width: 86%; } .mac b { height: 1.3rem; background-size: 100% 100%; } .phone { width: 31%; right: 1%; bottom: -9%; padding-top: .45rem; border-radius: 1.4rem; border-width: .28rem; }
+  .size { display: block; } .size:not(:empty)::before { content: none; }
+  .row { grid-template-columns: 2.6rem 1fr auto; } .dev { width: 2.6rem; } .get { grid-column: 3; grid-row: 1; } .why { grid-column: 2 / -1; } .btn:not(.big) { padding: .5rem 1.15rem; min-height: 2.75rem; }
+}
+@media (max-width: 420px) { .btn.big { width: 100%; } }

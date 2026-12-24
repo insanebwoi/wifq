@@ -1,0 +1,10 @@
+data/
+secrets/
+.env
+node_modules/
+.DS_Store
+apps/build/
+apps/mac/build/
+
+# Finished videos and working pictures: large, and promo/film draws them again
+promo/out/
