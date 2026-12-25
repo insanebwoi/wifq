@@ -26,7 +26,7 @@ function art(gap, cls = '') {
     <g class="back"><path d="${back}" fill="url(#${k}a)"/><path d="${back}" fill="none" stroke="url(#${k}c)" stroke-width="1.4"/></g>
     <g class="front"><g clip-path="url(#${k}e)"><path d="${front}" class="base"/>${soft(leaf(28, gap))}<path d="${front}" fill="url(#${k}b)"/></g><path d="${front}" fill="none" stroke="url(#${k}c)" stroke-width="1.6"/></g></svg>`;
 }
-const TABS = ['home', 'matches', 'answers', 'settings'], bar = document.getElementById('tabs');
+const TABS = ['home', 'matches', 'answers', 'settings'], bar = document.getElementById('tabs'), tabs = [...bar.children];
 const icon = (d) => `<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 // A link sent with a code carries it after "#", which is never sent to a server. It waits here until they can use it.
 let invited = '';
@@ -49,13 +49,14 @@ function show(html, { view = 'signin', size = '', move = 'on', where = '', right
   main.className = size; main.innerHTML = html;
   document.getElementById('where').innerHTML = where;
   const n = TABS.indexOf(view), waiting = S.signedIn ? S.pairs.filter((p) => !p.mine && p.state === 'waiting').length : 0;
-  bar.hidden = n < 0; if (n >= 0) bar.dataset.at = n;
-  for (const b of bar.children) {
+  const jump = bar.hidden; bar.hidden = n < 0;
+  for (const b of tabs) {
     b.toggleAttribute('aria-current', b.dataset.tab === view); if (b.dataset.tab === view) b.setAttribute('aria-current', 'page');
     b.querySelector('b')?.remove();
     const mark = b.dataset.tab === 'home' ? waiting : b.dataset.tab === 'matches' && fresh ? L('New') : 0;
     if (mark) b.insertAdjacentHTML('beforeend', `<b>${mark}</b>`);
   }
+  if (n >= 0) lens.to(n, jump);
   const out = document.getElementById('account'); out.innerHTML = right || (S.signedIn ? n < 0 ? `<button class="link" id="out">${L('Sign out')}</button>` : '' : `<button class="link" id="lang" lang="${lang === 'ml' ? 'en' : 'ml'}">${lang === 'ml' ? 'English' : 'മലയാളം'}</button>`);
   document.getElementById('lang')?.addEventListener('click', act(async () => { await speak(lang === 'ml' ? 'en' : 'ml'); start(''); }));
   document.getElementById('out')?.addEventListener('click', act(signOut));
@@ -73,7 +74,65 @@ window.phoneBack = () => {
 };
 async function must(m) { const r = await window.phone(m); if (r.error) throw new Error(r.error); return r; }
 async function signOut() { await dropDevice(); S = await api('logout', {}); tab = 'home'; fresh = false; start(); }
-for (const b of bar.children) b.addEventListener('click', () => { tab = b.dataset.tab; portal('tab'); });
+const pick = (name) => { tab = name; portal('tab'); };
+for (const b of tabs) b.addEventListener('click', () => pick(b.dataset.tab));
+// The glass on the bottom bar. Touch it and it lifts, slide to carry it to another tab, let go to open that tab.
+// It holds a bigger copy of the tabs, so what is under it looks magnified; the real ones are masked there (style.css).
+const lens = (() => {
+  const glass = document.createElement('div'), last = tabs.length - 1, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  glass.className = 'lens'; glass.setAttribute('aria-hidden', 'true'); glass.innerHTML = '<div class="lens-clip"><div class="lens-bend"><div class="lens-row"></div></div></div><div class="lens-rim"></div>'; bar.append(glass);
+  const bends = [...document.querySelectorAll('#bend [data-k], #bend-text [data-k]')].map((el) => [el, Number(el.dataset.k)]);
+  const maps = document.querySelectorAll('#bend feImage, #bend-text feImage'), size = (el, w, h) => { el.setAttribute('width', w.toFixed(1)); el.setAttribute('height', h.toFixed(1)); };
+  let wide = 0, tall = 0; // the bar inside its edge. Older Android web views read a filter's 100% as the whole screen, so the maps get their size in pixels.
+  new ResizeObserver(() => { wide = bar.offsetWidth; tall = bar.offsetHeight; if (wide) size(document.querySelector('#bend-bar feImage'), wide, tall); wide -= 8; tall -= 8; }).observe(bar);
+  let x = 0, vx = 0, goal = 0, up = 0, vup = 0, home = 0, held = null, box, from = 0, over = 0, moved = false, chose = -1e9, then = 0, frame = 0;
+  const draw = () => {
+    const pull = calm.matches ? 0 : Math.min(14, Math.abs(vx) * 1.4);
+    const e = up * 8 + pull * .5, y = up * 7 - pull * .22;
+    for (const [k, v] of [['--x', x.toFixed(4)], ['--up', Math.max(0, up).toFixed(3)], ['--e', `${e.toFixed(2)}px`], ['--y', `${y.toFixed(2)}px`]]) bar.style.setProperty(k, v);
+    // How strongly its edge bends what is under it. The filters are in index.html, made by tools/glass.py.
+    const bent = up > .01; bar.classList.toggle('lifted', bent); if (!bent) return;
+    for (const [el, k] of bends) el.setAttribute('scale', (k * Math.min(1.1, up)).toFixed(1)); for (const el of maps) size(el, wide / tabs.length + 2 * e, tall + 2 * y);
+  };
+  const step = (now) => {
+    const time = Math.min(.05, (now - then) / 1000); then = now;
+    for (let left = time; left > 0; left -= 1 / 240) { // two springs, in small steps so they behave the same at any frame rate
+      const d = Math.min(left, 1 / 240), lift = held !== null || Math.abs(goal - x) > .3 ? 1 : 0;
+      vx += ((goal - x) * (moved ? 900 : 300) - vx * (moved ? 52 : 27)) * d; x += vx * d;
+      vup += ((lift - up) * 420 - vup * 27) * d; up += vup * d;
+    }
+    const still = held === null && Math.abs(goal - x) < .001 && Math.abs(vx) < .01 && Math.abs(up) < .002 && Math.abs(vup) < .02;
+    if (still) { x = goal; vx = up = vup = 0; }
+    draw(); frame = still ? 0 : requestAnimationFrame(step);
+  };
+  const go = () => {
+    if (calm.matches || document.hidden) { cancelAnimationFrame(frame); frame = 0; x = goal; vx = vup = 0; up = held === null ? 0 : 1; draw(); } else if (!frame) { then = performance.now(); frame = requestAnimationFrame(step); }
+  };
+  const spot = (e) => { const p = (e.clientX - box.left) / box.width * tabs.length - .5; return p < 0 ? p * .15 : p > last ? last + (p - last) * .15 : p; };
+  const near = (p) => Math.max(0, Math.min(last, Math.round(p)));
+  const drop = () => { held = null; moved = false; goal = home; go(); };
+  bar.addEventListener('pointerdown', (e) => {
+    if (held !== null || !e.isPrimary || e.button) return;
+    const a = tabs[0].getBoundingClientRect(), b = tabs[last].getBoundingClientRect();
+    box = { left: a.left, width: b.right - a.left }; held = e.pointerId; from = e.clientX; moved = false; goal = over = near(spot(e));
+    bar.setPointerCapture(held); go();
+  });
+  bar.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== held) return;
+    if (!moved && Math.abs(e.clientX - from) < 6) return;
+    moved = true; goal = spot(e); if (near(goal) !== over) { over = near(goal); if (window.WifqAndroid) window.phone({ do: 'tick' }); else navigator.vibrate?.(6); } go();
+  });
+  bar.addEventListener('pointerup', (e) => { if (e.pointerId !== held) return; home = near(goal); chose = performance.now(); drop(); pick(TABS[home]); });
+  for (const k of ['pointercancel', 'lostpointercapture']) bar.addEventListener(k, (e) => { if (e.pointerId === held) drop(); });
+  // Letting go already opened the tab, so the click that follows must not open it again. A keyboard's click has no detail.
+  bar.addEventListener('click', (e) => { if (e.detail && performance.now() - chose < 600) e.stopPropagation(); }, true);
+  bar.addEventListener('contextmenu', (e) => { if (held !== null) e.preventDefault(); });
+  return { to(n, jump) {
+    const row = tabs.map((b) => `<span class="copy">${b.innerHTML.replaceAll(' data-t=""', '')}</span>`).join('');
+    glass.querySelector('.lens-row').innerHTML = row;
+    home = n; if (held === null) goal = n; if (jump) { x = n; vx = up = vup = 0; draw(); } go();
+  } };
+})();
 // Asks before something that cannot be undone.
 function sure(title, text, yes) {
   const box = document.getElementById('sure'), set = (id, t) => { document.getElementById(id).textContent = L(t); };

@@ -16,6 +16,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.text.InputType
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -147,6 +148,8 @@ class MainActivity : Activity() {
         when (m.optString("do")) {
             "theme" -> { paint(m.optBoolean("dark")); reply(id) }
             "failed" -> { offline(); reply(id) }
+            // The glass on the bottom bar crossed a tab. The phone's own light tick, which needs no permission and follows its touch-feedback setting.
+            "tick" -> { web?.performHapticFeedback(if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK); reply(id) }
             "seen" -> {
                 val ids = m.optJSONArray("ids")
                 saved.edit().putStringSet("seen", (0 until (ids?.length() ?: 0)).map { ids!!.getString(it) }.toSet()).putBoolean("in", true).apply(); reply(id)

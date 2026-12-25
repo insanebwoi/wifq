@@ -41,11 +41,30 @@ body { color: var(--ink); font: 400 1.0625rem/1.45 "Wifq Malayalam", -apple-syst
 .line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Tab bar */
-.tabs { position: fixed; z-index: 6; left: 50%; bottom: var(--bottom); translate: -50%; display: grid; grid-template-columns: repeat(4, 1fr); width: min(25rem, calc(100vw - 1.8rem)); padding: .3rem; border-radius: 2.2rem; }
-.tabs::before { content: ""; position: absolute; z-index: -1; inset: .3rem auto .3rem .3rem; width: calc((100% - .6rem) / 4); border-radius: 1.9rem; background: var(--thumb); box-shadow: 0 2px 8px light-dark(rgb(0 60 42 / .14), rgb(0 0 0 / .25)), inset 0 1px 0 rgb(255 255 255 / .3); transition: translate .45s var(--spring); }
-.tabs[data-at="1"]::before { translate: 100%; } .tabs[data-at="2"]::before { translate: 200%; } .tabs[data-at="3"]::before { translate: 300%; }
-.tabs button { position: relative; border: 0; background: none; box-shadow: none; border-radius: 1.9rem; min-height: 3.35rem; padding: .35rem 0; display: grid; justify-items: center; align-content: center; gap: .1rem; font-size: .72rem; font-weight: 600; line-height: 1.2; color: var(--soft); }
-.tabs button[aria-current] { color: var(--teal); } .tabs svg { width: 1.55rem; height: 1.55rem; }
+.tabs { --x: 0; --up: 0; --e: 0px; --y: 0px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; scale: calc(1 + var(--up) * .012); position: fixed; z-index: 6; left: 50%; bottom: var(--bottom); translate: -50%; display: grid; grid-template-columns: repeat(4, 1fr); width: min(22.5rem, calc(100vw - 2.8rem)); padding: .25rem; border-radius: 2.2rem; --tab: light-dark(#25443a, #d3e2da); }
+.defs { position: absolute; }
+/* The glass that marks the open tab. app.js moves it: --x is the tab it is over, --up is 1 while it is lifted, --e and --y are how far it grows. */
+.tabs::after { background: light-dark(rgb(255 255 255 / .42), rgb(24 48 38 / .4)); -webkit-backdrop-filter: blur(8px) saturate(1.7); backdrop-filter: blur(8px) saturate(1.7);
+  box-shadow: inset 0 0 0 .5px light-dark(rgb(8 50 36 / .2), rgb(255 255 255 / .2)), inset 0 1px .5px light-dark(#fff, rgb(255 255 255 / .42)), inset 0 -1px .5px light-dark(rgb(255 255 255 / .85), rgb(255 255 255 / .2)), inset 0 0 12px light-dark(rgb(8 50 36 / .07), rgb(255 255 255 / .07)); }
+@supports (background: paint(x)) { .tabs::after { backdrop-filter: url(#bend-bar) blur(7px) saturate(1.7); } }
+.lens { position: absolute; z-index: 1; isolation: isolate; pointer-events: none; top: calc(.25rem - var(--y)); bottom: calc(.25rem - var(--y)); left: calc(.25rem + (100% - .5rem) / 4 * var(--x) - var(--e)); width: calc((100% - .5rem) / 4 + 2 * var(--e)); border-radius: 3rem; }
+.lens::before, .lens::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; }
+.lens::before { opacity: calc(1 - var(--up)); background: light-dark(rgb(8 50 36 / .08), rgb(255 255 255 / .13)); }
+.lens::after { opacity: min(1, var(--up) * 1.6); -webkit-backdrop-filter: blur(.5px) saturate(1.5); backdrop-filter: blur(.5px) saturate(1.5);
+  background: radial-gradient(closest-side, light-dark(rgb(8 50 36 / .1), rgb(0 0 0 / .3)), light-dark(rgb(8 50 36 / .03), rgb(0 0 0 / .1)) 70%, light-dark(rgb(255 255 255 / .35), rgb(255 255 255 / .1)));
+  box-shadow: 0 0 0 .75px light-dark(rgb(8 40 30 / .42), rgb(0 0 0 / .6)), inset 0 4px 5px -3px light-dark(#fff, rgb(255 255 255 / .75)), inset 0 -4px 5px -3px light-dark(#fff, rgb(255 255 255 / .6)), inset 0 0 8px light-dark(rgb(8 50 36 / .2), rgb(255 255 255 / .16)), 0 8px 18px -5px light-dark(rgb(8 50 36 / .32), rgb(0 0 0 / .65)); }
+/* Chromium can really bend what is behind the glass. Safari cannot, so there the glass is clear and only magnifies. */
+@supports (background: paint(x)) { .lens::after { backdrop-filter: url(#bend) blur(1px) saturate(1.5); } .lifted .lens-bend { filter: url(#bend-text); } }
+.lens-clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; overflow: clip; } .lens-bend { position: absolute; inset: 0; }
+/* The rainbow where the edge splits the light: strongest at the four shoulders, as on real thick glass. */
+.lens-rim { position: absolute; inset: 0; border-radius: inherit; padding: 3px; opacity: calc(var(--up) * .8); filter: blur(.6px);
+  background: conic-gradient(#fff0 9%, #ffd84a 12%, #ff5fa8 14%, #a06bff 17%, #38c8ff 20%, #fff0 25% 28%, #48e0ff 31%, #7d7bff 34%, #ff62b0 37%, #ffc94d 39%, #fff0 42% 59%, #7dffb8 61%, #35c9ff 63%, #8f74ff 66%, #ff6fb5 69%, #fff0 73% 78%, #ffb84d 80%, #ff5f9e 83%, #9a70ff 86%, #46d4ff 88%, #fff0 91%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.lens-row { position: absolute; display: grid; grid-template-columns: repeat(4, 1fr); top: var(--y); height: calc(100% - 2 * var(--y)); left: calc(var(--e) - (100% - 2 * var(--e)) * var(--x)); width: calc((100% - 2 * var(--e)) * 4); transform-origin: calc((var(--x) + .5) * 25%) 50%; scale: calc(1 + var(--up) * .13); }
+.tabs button { --i: 0; --a: clamp(0%, (var(--x) - var(--i)) * 100% - var(--e), 100%); --b: clamp(0%, (var(--x) - var(--i) + 1) * 100% + var(--e), 100%); /* Safari hides the whole tab if every stop is outside it */ touch-action: none; -webkit-mask: linear-gradient(90deg, #000 var(--a), #0000 var(--a) var(--b), #000 var(--b)); mask: linear-gradient(90deg, #000 var(--a), #0000 var(--a) var(--b), #000 var(--b)); }
+.tabs button:nth-child(2) { --i: 1; } .tabs button:nth-child(3) { --i: 2; } .tabs button:nth-child(4) { --i: 3; } .tabs button:focus-visible { -webkit-mask: none; mask: none; } .tabs button:active:not(:disabled) { scale: none; }
+.tabs :is(button, .copy) { position: relative; border: 0; background: none; box-shadow: none; border-radius: 1.9rem; min-height: 2.95rem; padding: .2rem 0; display: grid; justify-items: center; align-content: center; gap: .05rem; font-size: .68rem; font-weight: 600; line-height: 1.2; color: var(--tab); }
+.tabs :is(button[aria-current]:focus-visible, .copy) { color: light-dark(#005a41, #5fe3b1); } .tabs svg { width: 1.4rem; height: 1.4rem; }
 .tabs b { position: absolute; top: .2rem; left: calc(50% + .45rem); min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; border-radius: 1rem; background: light-dark(#e0245e, #ff86a8); color: light-dark(#fff, #33000f); font-size: .72rem; line-height: 1.15rem; font-variant-numeric: tabular-nums; }
 
 /* Page */
@@ -185,11 +204,11 @@ body:not([data-view=signin]) .base { display: none; } .foot { margin-top: 1.1rem
 @keyframes drop { from { opacity: 0; transform: translateY(-1.5rem) scale(.9); } } @keyframes pop { from { opacity: 0; transform: scale(1.12); } }
 
 /* People who ask their device for less transparency, or browsers without blur, get solid panels. */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { :root { --glass: light-dark(#fff, #10221a); --glass-2: light-dark(#fff, #10221a); --bar: light-dark(#fff, #163025); --blur: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { :root { --glass: light-dark(#fff, #10221a); --glass-2: light-dark(#fff, #10221a); --bar: light-dark(#fff, #163025); --blur: none; } .tabs::after, .lens::after { background: var(--bar); } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --glass: light-dark(#fff, #10221a); --glass-2: light-dark(#fff, #10221a); --bar: light-dark(#fff, #163025); } }
 @media (min-width: 52rem) {
   .two-up { grid-template-columns: 1fr 1fr; align-items: start; } .full { grid-column: 1 / -1; } main { padding-top: 2.2rem; } main.wide, main.mid { padding-bottom: 4rem; }
-  .tabs { bottom: auto; top: .75rem; width: 27rem; } .tabs button { min-height: 2.7rem; grid-auto-flow: column; justify-content: center; align-items: center; gap: .4rem; font-size: .92rem; } .tabs svg { width: 1.25rem; height: 1.25rem; } .tabs b { left: auto; right: .1rem; top: -.1rem; }
+  .tabs { bottom: auto; top: .75rem; width: 25rem; } .tabs :is(button, .copy) { min-height: 2.5rem; grid-auto-flow: column; justify-content: center; align-items: center; gap: .4rem; font-size: .92rem; } .tabs svg { width: 1.25rem; height: 1.25rem; } .tabs b { left: auto; right: .1rem; top: .05rem; }
   .say { top: 5rem; } .test { margin-top: .9rem; }
   .areas { grid-template-columns: 1fr 1fr; }
 }
@@ -197,7 +216,7 @@ body:not([data-view=signin]) .base { display: none; } .foot { margin-top: 1.1rem
 /* Malayalam: taller letters need more room between lines, and never squeezed spacing. */
 :lang(ml) { line-height: 1.6; } :lang(ml) :is(h1, h2, .pct, .verdict, strong, summary, legend) { letter-spacing: 0; }
 :lang(ml) h1 { font-size: clamp(1.5rem, 6.4vw, 2.1rem); line-height: 1.42; } :lang(ml) h2 { font-size: 1.18rem; line-height: 1.5; }
-:lang(ml) :is(button, .button, .pick, .chip) { line-height: 1.4; } .pass h2, .pass h2 + .hint { padding-right: 5.6rem; } @media (max-width: 47.9rem) { :lang(ml) .tabs button { font-size: .66rem; } } :lang(ml) .seg .pick { font-size: .86rem; }
+:lang(ml) :is(button, .button, .pick, .chip) { line-height: 1.4; } .pass h2, .pass h2 + .hint { padding-right: 5.6rem; } @media (max-width: 47.9rem) { :lang(ml) .tabs :is(button, .copy) { font-size: .63rem; line-height: 1.35; } } :lang(ml) .seg .pick { font-size: .86rem; }
 :lang(ml) .areas .n, :lang(ml) .mini .n { white-space: normal; }
 
 /* People on one number */
