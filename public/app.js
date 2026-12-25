@@ -89,7 +89,9 @@ const lens = (() => {
   const draw = () => {
     const pull = calm.matches ? 0 : Math.min(14, Math.abs(vx) * 1.4);
     const e = up * 8 + pull * .5, y = up * 7 - pull * .22;
-    for (const [k, v] of [['--x', x.toFixed(4)], ['--up', Math.max(0, up).toFixed(3)], ['--e', `${e.toFixed(2)}px`], ['--y', `${y.toFixed(2)}px`]]) bar.style.setProperty(k, v);
+    // The edge shows a little colour only while a tab's icon or name is passing under it: none when the glass sits right on a tab.
+    const off = Math.max(0, Math.min(1, (Math.abs(x - Math.round(x)) - .08) / .24)), tint = Math.max(0, up) * off * off * (3 - 2 * off);
+    for (const [k, v] of [['--x', x.toFixed(4)], ['--up', Math.max(0, up).toFixed(3)], ['--e', `${e.toFixed(2)}px`], ['--y', `${y.toFixed(2)}px`], ['--tint', tint.toFixed(3)]]) bar.style.setProperty(k, v);
     // How strongly its edge bends what is under it. The filters are in index.html, made by tools/glass.py.
     const bent = up > .01; bar.classList.toggle('lifted', bent); if (!bent) return;
     for (const [el, k] of bends) el.setAttribute('scale', (k * Math.min(1.1, up)).toFixed(1)); for (const el of maps) size(el, wide / tabs.length + 2 * e, tall + 2 * y);

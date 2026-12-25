@@ -56,8 +56,8 @@ body { color: var(--ink); font: 400 1.0625rem/1.45 "Wifq Malayalam", -apple-syst
 /* Chromium can really bend what is behind the glass. Safari cannot, so there the glass is clear and only magnifies. */
 @supports (background: paint(x)) { .lens::after { backdrop-filter: url(#bend) blur(1px) saturate(1.5); } .lifted .lens-bend { filter: url(#bend-text); } }
 .lens-clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; overflow: clip; } .lens-bend { position: absolute; inset: 0; }
-/* The rainbow where the edge splits the light: strongest at the four shoulders, as on real thick glass. */
-.lens-rim { position: absolute; inset: 0; border-radius: inherit; padding: 3px; opacity: calc(var(--up) * .8); filter: blur(.6px);
+/* A faint rainbow where the edge splits the light. app.js sets --tint: it shows only while something in the bar is under the edge. */
+.lens-rim { position: absolute; inset: 0; border-radius: inherit; padding: 2px; opacity: calc(var(--tint, 0) * .34); filter: blur(.6px);
   background: conic-gradient(#fff0 9%, #ffd84a 12%, #ff5fa8 14%, #a06bff 17%, #38c8ff 20%, #fff0 25% 28%, #48e0ff 31%, #7d7bff 34%, #ff62b0 37%, #ffc94d 39%, #fff0 42% 59%, #7dffb8 61%, #35c9ff 63%, #8f74ff 66%, #ff6fb5 69%, #fff0 73% 78%, #ffb84d 80%, #ff5f9e 83%, #9a70ff 86%, #46d4ff 88%, #fff0 91%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .lens-row { position: absolute; display: grid; grid-template-columns: repeat(4, 1fr); top: var(--y); height: calc(100% - 2 * var(--y)); left: calc(var(--e) - (100% - 2 * var(--e)) * var(--x)); width: calc((100% - 2 * var(--e)) * 4); transform-origin: calc((var(--x) + .5) * 25%) 50%; scale: calc(1 + var(--up) * .13); }
