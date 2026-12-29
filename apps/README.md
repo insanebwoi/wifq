@@ -71,3 +71,9 @@ unlock, and cancel once; save data; Back from a question; "Send on WhatsApp" ope
 - Apple refuses apps that are only a website in a frame (guideline 4.2). Notifications, app lock and saving help, but approval is not certain.
 - Both stores ask for a privacy page address and what data is collected (phone number, name, religious answers), and reviewers need a way
   to sign in without your WhatsApp.
+
+## The bar at the bottom
+
+On an iPhone it is Apple's own `UITabBar` (glass on iOS 26, like WhatsApp's). `WebController.swift` draws it, and the page tells it the names, badges
+and open tab (`tellBar` in `public/app.js`); the page's own bar is hidden there. The website, Android, iPad and Mac use the page's bar (`.tabs` in
+`public/style.css`), which has the same size and place and look-alike icons. Change an icon in both places.

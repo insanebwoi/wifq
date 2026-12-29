@@ -4,11 +4,12 @@ import UserNotifications
 import WebKit
 
 /// The Wifq website in a web view, plus what a page cannot do by itself. See public/theme.js.
-final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
+final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply, UITabBarDelegate {
     private var web: WKWebView!
     private let cover = UIStackView()
     private let back = UIView()
     private let shield = UIView()
+    private let tabs = UITabBar() // Apple's own bar, glass on iOS 26. The page says what it shows; see tellBar in public/app.js
     private let strip = UIView() // keeps the page from sliding under the clock while typing
     private let saved = UserDefaults.standard
     private var failed = false, locked = false, asking = false, light = false
@@ -22,6 +23,10 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
         view.backgroundColor = UIColor(named: "Page")
         let setup = WKWebViewConfiguration()
         setup.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "wifq")
+        // On an iPad the page keeps its own bar, at the top.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            setup.userContentController.addUserScript(WKUserScript(source: "window.phoneBar = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         web = WKWebView(frame: .zero, configuration: setup)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -46,6 +51,7 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
             strip.topAnchor.constraint(equalTo: view.topAnchor), strip.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             strip.leadingAnchor.constraint(equalTo: view.leadingAnchor), strip.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
+        addTabs()
         for (name, away) in [(UIResponder.keyboardWillShowNotification, false), (UIResponder.keyboardWillHideNotification, true)] {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.strip.isHidden = away }
@@ -74,6 +80,46 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
         ])
     }
 
+    // MARK: The bar at the bottom
+
+    private static let tabNames = ["home", "matches", "answers", "settings"]
+
+    private func addTabs() {
+        // Matches wears Wifq's own two leaves.
+        let leaves = UIImage(named: "Logo").map { logo in
+            // The leaves fill x 28 to 228 and y 52 to 204 of the logo's 256 by 256 square. Drawn 27 wide, without that margin.
+            let k = 27.0 / 200
+            return UIGraphicsImageRenderer(size: CGSize(width: 27, height: 152 * k)).image { _ in logo.draw(in: CGRect(x: -28 * k, y: -52 * k, width: 256 * k, height: 256 * k)) }.withRenderingMode(.alwaysTemplate)
+        }
+        let icons = [UIImage(systemName: "house.fill"), leaves, UIImage(systemName: "checklist"), UIImage(systemName: "gearshape.fill")]
+        tabs.items = icons.enumerated().map { UITabBarItem(title: nil, image: $1, tag: $0) }
+        tabs.tintColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0x5F / 255, green: 0xE3 / 255, blue: 0xB1 / 255, alpha: 1) : UIColor(red: 0, green: 0x5A / 255, blue: 0x41 / 255, alpha: 1) }
+        tabs.delegate = self
+        tabs.isHidden = true
+        tabs.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(tabs)
+        NSLayoutConstraint.activate([
+            tabs.leadingAnchor.constraint(equalTo: view.leadingAnchor), tabs.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tabs.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+    }
+
+    private func showTabs(_ m: [String: Any]) {
+        let at = m["at"] as? Int ?? -1, names = m["names"] as? [String] ?? [], marks = m["marks"] as? [String] ?? []
+        guard let items = tabs.items, items.indices.contains(at), names.count == items.count, marks.count == items.count else { tabs.isHidden = true; return }
+        for (i, item) in items.enumerated() {
+            if item.title != names[i] { item.title = names[i] }
+            let mark = marks[i].isEmpty ? nil : marks[i]
+            if item.badgeValue != mark { item.badgeValue = mark }
+        }
+        if tabs.selectedItem !== items[at] { tabs.selectedItem = items[at] }
+        tabs.isHidden = false
+    }
+
+    func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+        web.evaluateJavaScript("window.phoneTab?.('\(Self.tabNames[item.tag])')")
+    }
+
     private func load() {
         failed = false
         web.load(URLRequest(url: Site.url.appendingPathComponent("/"), cachePolicy: .reloadIgnoringLocalCacheData))
@@ -93,6 +139,7 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
         decisionHandler(.allow)
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { tabs.isHidden = true }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { if !failed, !locked { hide() } }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { stopped(error) }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { stopped(error) }
@@ -140,7 +187,9 @@ final class WebController: UIViewController, WKNavigationDelegate, WKUIDelegate,
         case "theme":
             light = m["dark"] as? Bool ?? false
             setNeedsStatusBarAppearanceUpdate()
+            tabs.overrideUserInterfaceStyle = light ? .dark : .light
             reply([:])
+        case "tabs": showTabs(m); reply([:])
         case "failed": offline(); reply([:])
         case "seen": Alerts.seen = m["ids"] as? [String] ?? []; Alerts.signedIn = true; reply([:])
         case "status":

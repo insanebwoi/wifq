@@ -38,18 +38,19 @@ body { color: var(--ink); font: 400 1.0625rem/1.45 "Wifq Malayalam", -apple-syst
 .round { border: 0; width: 2.75rem; min-height: 2.75rem; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--teal); flex: none; }
 .round svg { width: 1.3rem; height: 1.3rem; } .round:disabled { visibility: hidden; }
 .where { text-align: center; line-height: 1.2; min-width: 0; margin: 0 auto; } .where strong { display: block; } .where span { color: var(--soft); font-size: .84rem; font-variant-numeric: tabular-nums; }
-.line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.solid { fill: currentColor; } .line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Tab bar */
-.tabs { --x: 0; --up: 0; --e: 0px; --y: 0px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; scale: calc(1 + var(--up) * .012); position: fixed; z-index: 6; left: 50%; bottom: var(--bottom); translate: -50%; display: grid; grid-template-columns: repeat(4, 1fr); width: min(22.5rem, calc(100vw - 2.8rem)); padding: .25rem; border-radius: 2.2rem; --tab: light-dark(#25443a, #d3e2da); }
+.tabs { --x: 0; --up: 0; --e: 0px; --y: 0px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; scale: calc(1 + var(--up) * .012); position: fixed; z-index: 6; left: 50%; bottom: var(--bottom); translate: -50%; display: grid; grid-template-columns: repeat(4, 1fr); width: min(22.5rem, calc(100vw - 2.8rem)); padding: .25rem; border-radius: 2.2rem; --tab: light-dark(#111614, #f3f6f4); }
+@supports (-webkit-touch-callout: none) { .tabs { bottom: max(.8rem, calc(env(safe-area-inset-bottom) - .8rem)); } } /* as low as Apple's own bar on an iPhone */
 .defs { position: absolute; }
 /* The glass that marks the open tab. app.js moves it: --x is the tab it is over, --up is 1 while it is lifted, --e and --y are how far it grows. */
-.tabs::after { background: light-dark(rgb(255 255 255 / .42), rgb(24 48 38 / .4)); -webkit-backdrop-filter: blur(8px) saturate(1.7); backdrop-filter: blur(8px) saturate(1.7);
+.tabs::after { background: light-dark(rgb(255 255 255 / .72), rgb(24 34 30 / .66)); -webkit-backdrop-filter: blur(8px) saturate(1.7); backdrop-filter: blur(8px) saturate(1.7);
   box-shadow: inset 0 0 0 .5px light-dark(rgb(8 50 36 / .2), rgb(255 255 255 / .2)), inset 0 1px .5px light-dark(#fff, rgb(255 255 255 / .42)), inset 0 -1px .5px light-dark(rgb(255 255 255 / .85), rgb(255 255 255 / .2)), inset 0 0 12px light-dark(rgb(8 50 36 / .07), rgb(255 255 255 / .07)); }
 @supports (background: paint(x)) { .tabs::after { backdrop-filter: url(#bend-bar) blur(7px) saturate(1.7); } }
 .lens { position: absolute; z-index: 1; isolation: isolate; pointer-events: none; top: calc(.25rem - var(--y)); bottom: calc(.25rem - var(--y)); left: calc(.25rem + (100% - .5rem) / 4 * var(--x) - var(--e)); width: calc((100% - .5rem) / 4 + 2 * var(--e)); border-radius: 3rem; }
 .lens::before, .lens::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; }
-.lens::before { opacity: calc(1 - var(--up)); background: light-dark(rgb(8 50 36 / .08), rgb(255 255 255 / .13)); }
+.lens::before { opacity: calc(1 - var(--up)); background: light-dark(rgb(20 34 28 / .1), rgb(255 255 255 / .14)); }
 .lens::after { opacity: min(1, var(--up) * 1.6); -webkit-backdrop-filter: blur(.5px) saturate(1.5); backdrop-filter: blur(.5px) saturate(1.5);
   background: radial-gradient(closest-side, light-dark(rgb(8 50 36 / .1), rgb(0 0 0 / .3)), light-dark(rgb(8 50 36 / .03), rgb(0 0 0 / .1)) 70%, light-dark(rgb(255 255 255 / .35), rgb(255 255 255 / .1)));
   box-shadow: 0 0 0 .75px light-dark(rgb(8 40 30 / .42), rgb(0 0 0 / .6)), inset 0 4px 5px -3px light-dark(#fff, rgb(255 255 255 / .75)), inset 0 -4px 5px -3px light-dark(#fff, rgb(255 255 255 / .6)), inset 0 0 8px light-dark(rgb(8 50 36 / .2), rgb(255 255 255 / .16)), 0 8px 18px -5px light-dark(rgb(8 50 36 / .32), rgb(0 0 0 / .65)); }
@@ -63,8 +64,8 @@ body { color: var(--ink); font: 400 1.0625rem/1.45 "Wifq Malayalam", -apple-syst
 .lens-row { position: absolute; display: grid; grid-template-columns: repeat(4, 1fr); top: var(--y); height: calc(100% - 2 * var(--y)); left: calc(var(--e) - (100% - 2 * var(--e)) * var(--x)); width: calc((100% - 2 * var(--e)) * 4); transform-origin: calc((var(--x) + .5) * 25%) 50%; scale: calc(1 + var(--up) * .13); }
 .tabs button { --i: 0; --a: clamp(0%, (var(--x) - var(--i)) * 100% - var(--e), 100%); --b: clamp(0%, (var(--x) - var(--i) + 1) * 100% + var(--e), 100%); /* Safari hides the whole tab if every stop is outside it */ touch-action: none; -webkit-mask: linear-gradient(90deg, #000 var(--a), #0000 var(--a) var(--b), #000 var(--b)); mask: linear-gradient(90deg, #000 var(--a), #0000 var(--a) var(--b), #000 var(--b)); }
 .tabs button:nth-child(2) { --i: 1; } .tabs button:nth-child(3) { --i: 2; } .tabs button:nth-child(4) { --i: 3; } .tabs button:focus-visible { -webkit-mask: none; mask: none; } .tabs button:active:not(:disabled) { scale: none; }
-.tabs :is(button, .copy) { position: relative; border: 0; background: none; box-shadow: none; border-radius: 1.9rem; min-height: 2.95rem; padding: .2rem 0; display: grid; justify-items: center; align-content: center; gap: .05rem; font-size: .68rem; font-weight: 600; line-height: 1.2; color: var(--tab); }
-.tabs :is(button[aria-current]:focus-visible, .copy) { color: light-dark(#005a41, #5fe3b1); } .tabs svg { width: 1.4rem; height: 1.4rem; }
+.tabs :is(button, .copy) { position: relative; border: 0; background: none; box-shadow: none; border-radius: 1.9rem; min-height: 3.375rem; padding: .2rem 0; display: grid; justify-items: center; align-content: center; gap: .1rem; font-size: .66rem; font-weight: 550; line-height: 1.2; color: var(--tab); }
+.tabs :is(button[aria-current]:focus-visible, .copy) { color: light-dark(#005a41, #5fe3b1); } .tabs svg { width: 1.65rem; height: 1.65rem; }
 .tabs b { position: absolute; top: .2rem; left: calc(50% + .45rem); min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; border-radius: 1rem; background: light-dark(#e0245e, #ff86a8); color: light-dark(#fff, #33000f); font-size: .72rem; line-height: 1.15rem; font-variant-numeric: tabular-nums; }
 
 /* Page */
@@ -228,3 +229,7 @@ body:not([data-view=signin]) .base { display: none; } .foot { margin-top: 1.1rem
 .stop { text-align: center; margin-top: .6rem; } .stop .link { color: var(--soft); font-size: .92rem; } .ask .stop { margin-top: .2rem; }
 textarea { width: 100%; font: inherit; color: inherit; background: light-dark(#fff, rgb(0 0 0 / .22)); border: 1px solid var(--edge); border-radius: 1rem; padding: .7rem 1rem; resize: vertical; }
 button.main.danger { background: var(--alert); color: light-dark(#fff, #33000f); }
+/* Inside the iPhone app Apple's own tab bar is used instead. */
+.own-bar .tabs { display: none; } .own-bar main:is(.wide, .mid) { padding-bottom: calc(6.5rem + var(--bottom)); }
+/* The privacy page has no header, so it keeps clear of the clock itself. */
+main.prose { padding-top: calc(1.4rem + env(safe-area-inset-top)); }

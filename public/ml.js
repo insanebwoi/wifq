@@ -238,7 +238,7 @@ export default {
   "Notifications are not set up on this site yet.": "ഈ സൈറ്റിൽ അറിയിപ്പുകൾ ഇതുവരെ ഒരുക്കിയിട്ടില്ല.",
   "On iPhone, first add Wifq to your Home Screen: tap Share, then “Add to Home Screen”. Open it from there and come back here.": "ഐഫോണിൽ ആദ്യം Wifq ഹോം സ്ക്രീനിൽ ചേർക്കുക: Share തൊട്ട് “Add to Home Screen” തിരഞ്ഞെടുക്കുക. അവിടെ നിന്ന് തുറന്ന് ഇവിടേക്ക് മടങ്ങി വരിക.",
   "This browser does not support notifications.": "ഈ ബ്രൗസറിൽ അറിയിപ്പുകൾ കിട്ടില്ല.",
-  "Settings": "ക്രമീകരണങ്ങൾ",
+  "Settings": "ക്രമീകരണം",
   "Notifications": "അറിയിപ്പുകൾ",
   "On this device": "ഈ ഫോണിൽ",
   "They only say “There is something new on your page”. No names or results. They may arrive a little late.": "“നിങ്ങളുടെ പേജിൽ പുതിയതുണ്ട്” എന്ന് മാത്രം പറയും. പേരോ ഫലമോ ഇല്ല. അല്പം വൈകി വന്നേക്കാം.",

@@ -57,6 +57,7 @@ function show(html, { view = 'signin', size = '', move = 'on', where = '', right
     if (mark) b.insertAdjacentHTML('beforeend', `<b>${mark}</b>`);
   }
   if (n >= 0) lens.to(n, jump);
+  tellBar();
   const out = document.getElementById('account'); out.innerHTML = right || (S.signedIn ? n < 0 ? `<button class="link" id="out">${L('Sign out')}</button>` : '' : `<button class="link" id="lang" lang="${lang === 'ml' ? 'en' : 'ml'}">${lang === 'ml' ? 'English' : 'മലയാളം'}</button>`);
   document.getElementById('lang')?.addEventListener('click', act(async () => { await speak(lang === 'ml' ? 'en' : 'ml'); start(''); }));
   document.getElementById('out')?.addEventListener('click', act(signOut));
@@ -76,6 +77,18 @@ async function must(m) { const r = await window.phone(m); if (r.error) throw new
 async function signOut() { await dropDevice(); S = await api('logout', {}); tab = 'home'; fresh = false; start(); }
 const pick = (name) => { tab = name; portal('tab'); };
 for (const b of tabs) b.addEventListener('click', () => pick(b.dataset.tab));
+// The iPhone app has Apple's own tab bar in place of this one (WebController.swift). The page tells it what to show, and it calls phoneTab.
+function tellBar() {
+  if (!window.phoneBar) return;
+  const away = bar.hidden || !!document.querySelector('dialog[open]');
+  window.phone({ do: 'tabs', at: away ? -1 : tabs.findIndex((b) => b.hasAttribute('aria-current')), names: tabs.map((b) => b.querySelector('span').textContent), marks: tabs.map((b) => b.querySelector('b')?.textContent ?? '') });
+}
+if (window.phoneBar) {
+  document.body.classList.add('own-bar');
+  window.phoneTab = (name) => { if (!bar.hidden && TABS.includes(name)) pick(name); };
+  new MutationObserver(tellBar).observe(document.body, { subtree: true, attributeFilter: ['open'] }); // a question box covers the page, so the bar steps aside
+  addEventListener('pageshow', (e) => { if (e.persisted) tellBar(); }); // back from the privacy page
+}
 // The glass on the bottom bar. Touch it and it lifts, slide to carry it to another tab, let go to open that tab.
 // It holds a bigger copy of the tabs, so what is under it looks magnified; the real ones are masked there (style.css).
 const lens = (() => {
